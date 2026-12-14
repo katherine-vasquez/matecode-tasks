@@ -346,3 +346,32 @@ input:not([type="checkbox"]):focus-visible {
     flex-shrink: 0;
   }
 }
+
+/* Filtros */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.filter-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.filter-btn:hover { border-color: var(--primary); }
+.filter-btn[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.filter-count {
+  margin-left: 4px;
+  font-size: 0.85em;
+  opacity: 0.8;
+}

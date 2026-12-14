@@ -4,6 +4,9 @@ import { useTasks } from "../hooks/useTasks";
 import { logoutUser } from "../services/authService";
 import TodoForm from "../components/TodoForm";
 import TodoList from "../components/TodoList";
+import TaskFilterBar from "../components/TaskFilterBar";
+import { filterTasks, getTaskCounts } from "../utils/taskFilters";
+import type { TaskFilter } from "../types/task";
 
 type EmailStatus = { kind: "success" | "error"; text: string } | null;
 
@@ -12,6 +15,10 @@ export default function Tasks() {
   const { tasks, loading } = useTasks();
   const [sending, setSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<EmailStatus>(null);
+  const [filter, setFilter] = useState<TaskFilter>("all");
+
+  const visibleTasks = filterTasks(tasks, filter);
+  const counts = getTaskCounts(tasks);
 
   async function handleSendSummary() {
     if (!user?.email) return;
@@ -59,7 +66,15 @@ export default function Tasks() {
         {loading ? (
           <p className="loading">Cargando tareas...</p>
         ) : (
-          <TodoList tasks={tasks} />
+          <>
+            <TaskFilterBar value={filter} counts={counts} onChange={setFilter} />
+            <TodoList
+              tasks={visibleTasks}
+              emptyMessage={
+                tasks.length > 0 ? "No hay tareas con este filtro." : undefined
+              }
+            />
+          </>
         )}
       </section>
 

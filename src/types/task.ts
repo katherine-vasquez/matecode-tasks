@@ -6,3 +6,4 @@ export interface Task {
   completed: boolean;
   createdAt: number;
 }
+export type TaskFilter = "all" | "pending" | "completed";
