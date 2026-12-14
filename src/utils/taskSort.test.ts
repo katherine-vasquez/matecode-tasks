@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { sortTasks, isOverdue, getPriority, todayISO } from "./taskSort";
+import { sortTasks, isOverdue, getPriority, todayISO, reorderTasks } from "./taskSort";
 import type { Task } from "../types/task";
 
 const make = (id: string, extra: Partial<Task> = {}): Task => ({
@@ -73,5 +73,33 @@ describe("helpers", () => {
 
   it("todayISO formatea YYYY-MM-DD", () => {
     expect(todayISO(new Date(2026, 11, 5))).toBe("2026-12-05");
+  });
+});
+
+describe("orden manual (arrastrar y soltar)", () => {
+  it("respeta el campo order cuando existe", () => {
+    const tasks = [make("t1", { order: 2 }), make("t2", { order: 0 }), make("t3", { order: 1 })];
+    expect(sortTasks(tasks, "manual").map((t) => t.id)).toEqual(["t2", "t3", "t1"]);
+  });
+
+  it("una tarea nueva (sin order) queda arriba de las ya ordenadas", () => {
+    const tasks = [make("t1", { order: 0 }), make("t9")];
+    expect(sortTasks(tasks, "manual").map((t) => t.id)).toEqual(["t9", "t1"]);
+  });
+
+  it("reorderTasks mueve una tarea y reutiliza las claves existentes", () => {
+    const visible = sortTasks([make("t1"), make("t2"), make("t3")], "manual"); // t3,t2,t1
+    const updates = reorderTasks(visible, "t3", "t1"); // t3 pasa al final
+    const reordered = sortTasks(
+      visible.map((t) => ({ ...t, order: updates.find((u) => u.id === t.id)?.order })),
+      "manual",
+    );
+    expect(reordered.map((t) => t.id)).toEqual(["t2", "t1", "t3"]);
+  });
+
+  it("reorderTasks no hace nada si los ids no existen o son iguales", () => {
+    const visible = [make("t1"), make("t2")];
+    expect(reorderTasks(visible, "t1", "t1")).toEqual([]);
+    expect(reorderTasks(visible, "x", "t2")).toEqual([]);
   });
 });

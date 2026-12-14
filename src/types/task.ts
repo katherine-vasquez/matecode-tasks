@@ -10,6 +10,7 @@ export interface Task {
   // Opcionales: las tareas creadas antes de esta versión no los tienen.
   priority?: TaskPriority;
   dueDate?: string; // formato YYYY-MM-DD
+  order?: number; // posición manual (arrastrar y soltar)
 }
 
 export interface NewTaskOptions {

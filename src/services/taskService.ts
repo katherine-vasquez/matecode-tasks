@@ -8,6 +8,7 @@ import {
   where,
   onSnapshot,
   Timestamp,
+  writeBatch,
 } from "firebase/firestore";
 import { db } from "./firebase";
 import type { NewTaskOptions, Task } from "../types/task";
@@ -32,6 +33,7 @@ export function subscribeToTasks(
         createdAt: data.createdAt,
         priority: data.priority,
         dueDate: data.dueDate,
+        order: data.order,
       };
     });
     callback(tasks);
@@ -68,4 +70,12 @@ export async function deleteTask(taskId: string) {
 
 export async function toggleTaskCompleted(taskId: string, completed: boolean) {
   await updateTask(taskId, { completed: !completed });
+}
+
+export async function saveTaskOrder(updates: { id: string; order: number }[]) {
+  const batch = writeBatch(db);
+  updates.forEach(({ id, order }) => {
+    batch.update(doc(db, "tasks", id), { order });
+  });
+  await batch.commit();
 }

@@ -7,7 +7,8 @@ import TodoList from "../components/TodoList";
 import TaskFilterBar from "../components/TaskFilterBar";
 import { filterTasks, getTaskCounts } from "../utils/taskFilters";
 import SortSelect from "../components/SortSelect";
-import { sortTasks } from "../utils/taskSort";
+import { sortTasks, reorderTasks } from "../utils/taskSort";
+import { saveTaskOrder } from "../services/taskService";
 import type { SortMode, TaskFilter } from "../types/task";
 
 type EmailStatus = { kind: "success" | "error"; text: string } | null;
@@ -23,6 +24,19 @@ export default function Tasks() {
 
   const visibleTasks = sortTasks(filterTasks(tasks, filter), sortMode);
   const counts = getTaskCounts(tasks);
+
+  async function handleReorder(activeId: string, overId: string) {
+    const updates = reorderTasks(visibleTasks, activeId, overId);
+    if (updates.length === 0) return;
+    try {
+      await saveTaskOrder(updates);
+    } catch {
+      setEmailStatus({
+        kind: "error",
+        text: "No se pudo guardar el nuevo orden. Intentá de nuevo.",
+      });
+    }
+  }
 
   async function handleSendSummary() {
     if (!user?.email) return;
@@ -77,6 +91,8 @@ export default function Tasks() {
             </div>
             <TodoList
               tasks={visibleTasks}
+              draggable={sortMode === "manual"}
+              onReorder={handleReorder}
               emptyMessage={
                 tasks.length > 0 ? "No hay tareas con este filtro." : undefined
               }

@@ -16,6 +16,7 @@ vi.mock("../hooks/useAuth", () => ({
 }));
 vi.mock("../services/authService", () => ({ logoutUser: vi.fn() }));
 vi.mock("../services/taskService", () => ({
+  saveTaskOrder: vi.fn(),
   createTask: vi.fn(),
   updateTask: vi.fn(),
   deleteTask: vi.fn(),

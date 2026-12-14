@@ -419,3 +419,22 @@ select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
   .field-row { grid-template-columns: 1fr 1fr; }
   .toolbar { flex-direction: row; justify-content: space-between; align-items: center; }
 }
+
+/* Arrastrar y soltar */
+.task-item--draggable { display: flex; align-items: flex-start; gap: 8px; }
+.task-item-body { flex: 1; min-width: 0; }
+.task-item--dragging { box-shadow: 0 8px 24px rgba(0,0,0,0.18); position: relative; z-index: 2; }
+.drag-handle {
+  flex: none;
+  width: 36px;
+  min-height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 8px;
+}
+.drag-handle:hover { background: var(--bg); }
+.drag-handle:focus-visible { outline: 2px solid var(--primary); }

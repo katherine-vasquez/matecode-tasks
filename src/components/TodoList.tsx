@@ -1,4 +1,20 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import type { Task, TaskPriority } from "../types/task";
 import { getPriority, isOverdue, todayISO } from "../utils/taskSort";
 import { deleteTask, toggleTaskCompleted, updateTask } from "../services/taskService";
@@ -6,17 +22,69 @@ import { deleteTask, toggleTaskCompleted, updateTask } from "../services/taskSer
 interface TodoListProps {
   tasks: Task[];
   emptyMessage?: string;
+  draggable?: boolean;
+  onReorder?: (activeId: string, overId: string) => void;
+}
+
+function TaskLi({
+  id,
+  draggable,
+  children,
+}: {
+  id: string;
+  draggable: boolean;
+  children: ReactNode;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
+    useSortable({ id, disabled: !draggable });
+
+  return (
+    <li
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
+      className={`card task-item${draggable ? " task-item--draggable" : ""}${
+        isDragging ? " task-item--dragging" : ""
+      }`}
+    >
+      {draggable && (
+        <button
+          type="button"
+          className="drag-handle"
+          aria-label="Arrastrar para reordenar"
+          {...attributes}
+          {...listeners}
+        >
+          ⠿
+        </button>
+      )}
+      <div className="task-item-body">{children}</div>
+    </li>
+  );
 }
 
 export default function TodoList({
   tasks,
   emptyMessage = "No tenés tareas todavía.",
+  draggable = false,
+  onReorder,
 }: TodoListProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editPriority, setEditPriority] = useState<TaskPriority>("media");
   const [editDueDate, setEditDueDate] = useState("");
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      onReorder?.(String(active.id), String(over.id));
+    }
+  }
 
   if (tasks.length === 0) {
     return <p className="empty-state">{emptyMessage}</p>;
@@ -43,9 +111,18 @@ export default function TodoList({
   const today = todayISO();
 
   return (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
+    >
+    <SortableContext
+      items={tasks.map((t) => t.id)}
+      strategy={verticalListSortingStrategy}
+    >
     <ul className="task-list">
       {tasks.map((task) => (
-        <li key={task.id} className="card task-item">
+        <TaskLi key={task.id} id={task.id} draggable={draggable}>
           {editingId === task.id ? (
             <div className="task-edit">
               <input
@@ -140,8 +217,10 @@ export default function TodoList({
               </div>
             </div>
           )}
-        </li>
+        </TaskLi>
       ))}
     </ul>
+    </SortableContext>
+    </DndContext>
   );
 }
