@@ -6,7 +6,9 @@ import TodoForm from "../components/TodoForm";
 import TodoList from "../components/TodoList";
 import TaskFilterBar from "../components/TaskFilterBar";
 import { filterTasks, getTaskCounts } from "../utils/taskFilters";
-import type { TaskFilter } from "../types/task";
+import SortSelect from "../components/SortSelect";
+import { sortTasks } from "../utils/taskSort";
+import type { SortMode, TaskFilter } from "../types/task";
 
 type EmailStatus = { kind: "success" | "error"; text: string } | null;
 
@@ -17,7 +19,9 @@ export default function Tasks() {
   const [emailStatus, setEmailStatus] = useState<EmailStatus>(null);
   const [filter, setFilter] = useState<TaskFilter>("all");
 
-  const visibleTasks = filterTasks(tasks, filter);
+  const [sortMode, setSortMode] = useState<SortMode>("manual");
+
+  const visibleTasks = sortTasks(filterTasks(tasks, filter), sortMode);
   const counts = getTaskCounts(tasks);
 
   async function handleSendSummary() {
@@ -67,7 +71,10 @@ export default function Tasks() {
           <p className="loading">Cargando tareas...</p>
         ) : (
           <>
-            <TaskFilterBar value={filter} counts={counts} onChange={setFilter} />
+            <div className="toolbar">
+              <TaskFilterBar value={filter} counts={counts} onChange={setFilter} />
+              <SortSelect value={sortMode} onChange={setSortMode} />
+            </div>
             <TodoList
               tasks={visibleTasks}
               emptyMessage={

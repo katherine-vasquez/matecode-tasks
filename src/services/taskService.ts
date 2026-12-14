@@ -10,7 +10,7 @@ import {
   Timestamp,
 } from "firebase/firestore";
 import { db } from "./firebase";
-import type { Task } from "../types/task";
+import type { NewTaskOptions, Task } from "../types/task";
 
 const tasksCollection = collection(db, "tasks");
 
@@ -30,6 +30,8 @@ export function subscribeToTasks(
         description: data.description,
         completed: data.completed,
         createdAt: data.createdAt,
+        priority: data.priority,
+        dueDate: data.dueDate,
       };
     });
     callback(tasks);
@@ -39,7 +41,8 @@ export function subscribeToTasks(
 export async function createTask(
   userId: string,
   title: string,
-  description: string
+  description: string,
+  options: NewTaskOptions = {}
 ) {
   await addDoc(tasksCollection, {
     userId,
@@ -47,6 +50,9 @@ export async function createTask(
     description,
     completed: false,
     createdAt: Timestamp.now().toMillis(),
+    priority: options.priority ?? "media",
+    // Firestore no acepta undefined: solo se guarda si hay fecha.
+    ...(options.dueDate ? { dueDate: options.dueDate } : {}),
   });
 }
 

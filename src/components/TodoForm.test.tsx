@@ -28,3 +28,10 @@ describe("TodoForm", () => {
     expect(screen.getByLabelText(/descripción/i)).toBeInTheDocument();
   });
 });
+describe("TodoForm - prioridad y fecha", () => {
+  it("ofrece prioridad (media por defecto) y fecha de vencimiento", () => {
+    render(<TodoForm />);
+    expect((screen.getByLabelText(/prioridad/i) as HTMLSelectElement).value).toBe("media");
+    expect(screen.getByLabelText(/fecha de vencimiento/i)).toBeInTheDocument();
+  });
+});

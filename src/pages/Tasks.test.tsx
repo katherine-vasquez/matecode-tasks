@@ -43,3 +43,12 @@ describe("Tasks - filtros", () => {
     expect(screen.queryByText("Tarea pendiente")).not.toBeInTheDocument();
   });
 });
+
+describe("Tasks - orden", () => {
+  it("permite elegir cómo ordenar", () => {
+    render(<Tasks />);
+    const select = screen.getByLabelText(/ordenar por/i) as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "priority" } });
+    expect(select.value).toBe("priority");
+  });
+});

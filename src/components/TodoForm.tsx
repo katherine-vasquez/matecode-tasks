@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from "react";
 import { createTask } from "../services/taskService";
 import { useAuth } from "../hooks/useAuth";
+import type { TaskPriority } from "../types/task";
 
 export default function TodoForm() {
   const { user } = useAuth();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<TaskPriority>("media");
+  const [dueDate, setDueDate] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -21,9 +24,14 @@ export default function TodoForm() {
 
     setSaving(true);
     try {
-      await createTask(user.uid, title.trim(), description.trim());
+      await createTask(user.uid, title.trim(), description.trim(), {
+        priority,
+        dueDate: dueDate || undefined,
+      });
       setTitle("");
       setDescription("");
+      setPriority("media");
+      setDueDate("");
     } catch {
       setError("No se pudo crear la tarea. Intentá de nuevo.");
     } finally {
@@ -49,6 +57,29 @@ export default function TodoForm() {
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
+      </div>
+      <div className="field-row">
+        <div className="field">
+          <label htmlFor="priority">Prioridad</label>
+          <select
+            id="priority"
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as TaskPriority)}
+          >
+            <option value="alta">Alta</option>
+            <option value="media">Media</option>
+            <option value="baja">Baja</option>
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="dueDate">Fecha de vencimiento</label>
+          <input
+            id="dueDate"
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+          />
+        </div>
       </div>
       {error && (
         <p className="message message--error" role="alert">
