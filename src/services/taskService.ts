@@ -17,11 +17,14 @@ const tasksCollection = collection(db, "tasks");
 
 export function subscribeToTasks(
   userId: string,
-  callback: (tasks: Task[]) => void
+  callback: (tasks: Task[]) => void,
+  onError?: (error: Error) => void
 ) {
   const q = query(tasksCollection, where("userId", "==", userId));
 
-  return onSnapshot(q, (snapshot) => {
+  return onSnapshot(
+    q,
+    (snapshot) => {
     const tasks: Task[] = snapshot.docs.map((docSnap) => {
       const data = docSnap.data();
       return {
@@ -37,7 +40,9 @@ export function subscribeToTasks(
       };
     });
     callback(tasks);
-  });
+    },
+    (error) => onError?.(error)
+  );
 }
 
 export async function createTask(

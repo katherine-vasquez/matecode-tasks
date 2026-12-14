@@ -73,6 +73,7 @@ export default function TodoList({
   const [editDescription, setEditDescription] = useState("");
   const [editPriority, setEditPriority] = useState<TaskPriority>("media");
   const [editDueDate, setEditDueDate] = useState("");
+  const [actionError, setActionError] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -98,19 +99,40 @@ export default function TodoList({
     setEditDueDate(task.dueDate ?? "");
   }
 
+  async function runAction(action: () => Promise<void>, errorText: string) {
+    setActionError("");
+    try {
+      await action();
+    } catch {
+      setActionError(errorText);
+    }
+  }
+
   async function saveEdit(taskId: string) {
-    await updateTask(taskId, {
-      title: editTitle.trim(),
-      description: editDescription.trim(),
-      priority: editPriority,
-      dueDate: editDueDate,
-    });
-    setEditingId(null);
+    if (!editTitle.trim()) {
+      setActionError("El título no puede quedar vacío.");
+      return;
+    }
+    await runAction(async () => {
+      await updateTask(taskId, {
+        title: editTitle.trim(),
+        description: editDescription.trim(),
+        priority: editPriority,
+        dueDate: editDueDate,
+      });
+      setEditingId(null);
+    }, "No se pudo guardar la tarea. Intentá de nuevo.");
   }
 
   const today = todayISO();
 
   return (
+    <>
+    {actionError && (
+      <p className="message message--error" role="alert" style={{ marginBottom: 12 }}>
+        {actionError}
+      </p>
+    )}
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
@@ -172,7 +194,12 @@ export default function TodoList({
                 className="task-check"
                 checked={task.completed}
                 aria-label={`Marcar "${task.title}" como completada`}
-                onChange={() => toggleTaskCompleted(task.id, task.completed)}
+                onChange={() =>
+                  runAction(
+                    () => toggleTaskCompleted(task.id, task.completed),
+                    "No se pudo actualizar la tarea. Intentá de nuevo."
+                  )
+                }
               />
               <div className="task-content">
                 <strong
@@ -210,7 +237,12 @@ export default function TodoList({
                 </button>
                 <button
                   className="btn btn--danger btn--small"
-                  onClick={() => deleteTask(task.id)}
+                  onClick={() =>
+                    runAction(
+                      () => deleteTask(task.id),
+                      "No se pudo eliminar la tarea. Intentá de nuevo."
+                    )
+                  }
                 >
                   Eliminar
                 </button>
@@ -222,5 +254,6 @@ export default function TodoList({
     </ul>
     </SortableContext>
     </DndContext>
+    </>
   );
 }

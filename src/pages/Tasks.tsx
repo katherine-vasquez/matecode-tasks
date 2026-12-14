@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useTasks } from "../hooks/useTasks";
 import { logoutUser } from "../services/authService";
+import { sendSummaryEmail } from "../services/emailService";
 import TodoForm from "../components/TodoForm";
 import TodoList from "../components/TodoList";
 import TaskFilterBar from "../components/TaskFilterBar";
@@ -15,7 +16,7 @@ type EmailStatus = { kind: "success" | "error"; text: string } | null;
 
 export default function Tasks() {
   const { user } = useAuth();
-  const { tasks, loading } = useTasks();
+  const { tasks, loading, error } = useTasks();
   const [sending, setSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<EmailStatus>(null);
   const [filter, setFilter] = useState<TaskFilter>("all");
@@ -45,15 +46,7 @@ export default function Tasks() {
     setEmailStatus(null);
 
     try {
-      const response = await fetch("/api/send-summary", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ toEmail: user.email, tasks }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Error en el envío");
-      }
+      await sendSummaryEmail(user.email, tasks);
 
       setEmailStatus({ kind: "success", text: "Resumen enviado correctamente." });
     } catch {
@@ -83,6 +76,10 @@ export default function Tasks() {
       <section className="tasks-section">
         {loading ? (
           <p className="loading">Cargando tareas...</p>
+        ) : error ? (
+          <p className="message message--error" role="alert">
+            {error}
+          </p>
         ) : (
           <>
             <div className="toolbar">

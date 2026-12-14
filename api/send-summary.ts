@@ -9,14 +9,36 @@ const sesClient = new SESClient({
   },
 });
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Método no permitido" });
   }
 
-  const { toEmail, tasks } = req.body;
+  const { toEmail, tasks } = req.body ?? {};
 
-  if (!toEmail || !Array.isArray(tasks)) {
+  if (typeof toEmail !== "string" || !EMAIL_REGEX.test(toEmail)) {
+    return res.status(400).json({ error: "Email inválido" });
+  }
+
+  const validTasks =
+    Array.isArray(tasks) &&
+    tasks.every(
+      (t) =>
+        t && typeof t.title === "string" && typeof t.completed === "boolean"
+    );
+
+  if (!validTasks) {
     return res.status(400).json({ error: "Payload inválido" });
   }
 
@@ -29,7 +51,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     <p>Completadas: ${completed}</p>
     <p>Pendientes: ${pending}</p>
     <ul>
-      ${tasks.map((t: { completed: boolean; title: string }) => `<li>${t.completed ? "✅" : "⬜"} ${t.title}</li>`).join("")}
+      ${tasks.map((t: { completed: boolean; title: string }) => `<li>${t.completed ? "✅" : "⬜"} ${escapeHtml(t.title)}</li>`).join("")}
     </ul>
   `;
 
