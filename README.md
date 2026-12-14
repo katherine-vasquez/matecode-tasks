@@ -6,8 +6,10 @@ SPA de gestión de tareas construida como Proyecto Integrador 4 (FSM4 - Henry). 
 
 **Usuario de prueba para el revisor** (cuenta creada solo para evaluación, sin datos reales):
 
-- Email: `revisor@matecode.test`
+- Email: `kathevasquez+revisor@gmail.com`
 - Contraseña: `123456`
+
+> **Sobre el resumen por email:** AWS SES está en modo *sandbox*, por lo que solo envía a direcciones verificadas en la consola. Este usuario de prueba está verificado, así que el botón "Enviar resumen por email" funciona con él. El correo puede llegar a la carpeta **Spam** (el remitente es una dirección personal enviada vía Amazon SES, sin dominio propio). Con un correo no verificado, la app muestra un mensaje de error claro y el resto de la aplicación sigue funcionando.
 
 ## Contexto
 
