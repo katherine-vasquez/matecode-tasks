@@ -5,17 +5,19 @@ import { logoutUser } from "../services/authService";
 import TodoForm from "../components/TodoForm";
 import TodoList from "../components/TodoList";
 
+type EmailStatus = { kind: "success" | "error"; text: string } | null;
+
 export default function Tasks() {
   const { user } = useAuth();
   const { tasks, loading } = useTasks();
   const [sending, setSending] = useState(false);
-  const [emailStatus, setEmailStatus] = useState("");
+  const [emailStatus, setEmailStatus] = useState<EmailStatus>(null);
 
   async function handleSendSummary() {
     if (!user?.email) return;
 
     setSending(true);
-    setEmailStatus("");
+    setEmailStatus(null);
 
     try {
       const response = await fetch("/api/send-summary", {
@@ -28,29 +30,61 @@ export default function Tasks() {
         throw new Error("Error en el envío");
       }
 
-      setEmailStatus("Resumen enviado correctamente.");
+      setEmailStatus({ kind: "success", text: "Resumen enviado correctamente." });
     } catch {
-      setEmailStatus("No se pudo enviar el resumen. Intentá de nuevo.");
+      setEmailStatus({
+        kind: "error",
+        text: "No se pudo enviar el resumen. Intentá de nuevo.",
+      });
     } finally {
       setSending(false);
     }
   }
 
   return (
-    <div>
-      <h1>Mis tareas</h1>
-      <p>Sesión iniciada como: {user?.email}</p>
-      <button onClick={() => logoutUser()}>Cerrar sesión</button>
+    <div className="page">
+      <header className="page-header">
+        <div>
+          <h1>Mis tareas</h1>
+          <p className="text-muted">Sesión iniciada como: {user?.email}</p>
+        </div>
+        <button className="btn btn--secondary" onClick={() => logoutUser()}>
+          Cerrar sesión
+        </button>
+      </header>
 
       <TodoForm />
 
-      {loading ? <p>Cargando tareas...</p> : <TodoList tasks={tasks} />}
+      <section className="tasks-section">
+        {loading ? (
+          <p className="loading">Cargando tareas...</p>
+        ) : (
+          <TodoList tasks={tasks} />
+        )}
+      </section>
 
-      <hr />
-      <button onClick={handleSendSummary} disabled={sending || tasks.length === 0}>
-        {sending ? "Enviando..." : "Enviar resumen por email"}
-      </button>
-      {emailStatus && <p>{emailStatus}</p>}
+      <section className="card">
+        <h2>Resumen por email</h2>
+        <p className="text-muted" style={{ marginBottom: 12 }}>
+          Te enviamos el estado de todas tus tareas a tu correo.
+        </p>
+        <button
+          className="btn btn--primary"
+          onClick={handleSendSummary}
+          disabled={sending || tasks.length === 0}
+        >
+          {sending ? "Enviando..." : "Enviar resumen por email"}
+        </button>
+        {emailStatus && (
+          <p
+            className={`message message--${emailStatus.kind}`}
+            role="status"
+            style={{ marginTop: 12 }}
+          >
+            {emailStatus.text}
+          </p>
+        )}
+      </section>
     </div>
   );
 }

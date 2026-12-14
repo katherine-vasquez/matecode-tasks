@@ -2,13 +2,21 @@ import { useState } from "react";
 import type { Task } from "../types/task";
 import { deleteTask, toggleTaskCompleted, updateTask } from "../services/taskService";
 
-export default function TodoList({ tasks }: { tasks: Task[] }) {
+interface TodoListProps {
+  tasks: Task[];
+  emptyMessage?: string;
+}
+
+export default function TodoList({
+  tasks,
+  emptyMessage = "No tenés tareas todavía.",
+}: TodoListProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDescription, setEditDescription] = useState("");
 
   if (tasks.length === 0) {
-    return <p>No tenés tareas todavía.</p>;
+    return <p className="empty-state">{emptyMessage}</p>;
   }
 
   function startEditing(task: Task) {
@@ -26,39 +34,71 @@ export default function TodoList({ tasks }: { tasks: Task[] }) {
   }
 
   return (
-    <ul>
+    <ul className="task-list">
       {tasks.map((task) => (
-        <li key={task.id}>
+        <li key={task.id} className="card task-item">
           {editingId === task.id ? (
-            <div>
+            <div className="task-edit">
               <input
                 value={editTitle}
+                aria-label="Título de la tarea"
                 onChange={(e) => setEditTitle(e.target.value)}
               />
               <input
                 value={editDescription}
+                aria-label="Descripción de la tarea"
                 onChange={(e) => setEditDescription(e.target.value)}
               />
-              <button onClick={() => saveEdit(task.id)}>Guardar</button>
-              <button onClick={() => setEditingId(null)}>Cancelar</button>
+              <div className="task-actions">
+                <button
+                  className="btn btn--primary btn--small"
+                  onClick={() => saveEdit(task.id)}
+                >
+                  Guardar
+                </button>
+                <button
+                  className="btn btn--secondary btn--small"
+                  onClick={() => setEditingId(null)}
+                >
+                  Cancelar
+                </button>
+              </div>
             </div>
           ) : (
-            <div>
+            <div className="task-row">
               <input
                 type="checkbox"
+                className="task-check"
                 checked={task.completed}
+                aria-label={`Marcar "${task.title}" como completada`}
                 onChange={() => toggleTaskCompleted(task.id, task.completed)}
               />
-              <strong
-                style={{
-                  textDecoration: task.completed ? "line-through" : "none",
-                }}
-              >
-                {task.title}
-              </strong>
-              <p>{task.description}</p>
-              <button onClick={() => startEditing(task)}>Editar</button>
-              <button onClick={() => deleteTask(task.id)}>Eliminar</button>
+              <div className="task-content">
+                <strong
+                  className={
+                    task.completed ? "task-title task-title--done" : "task-title"
+                  }
+                >
+                  {task.title}
+                </strong>
+                {task.description && (
+                  <p className="task-description">{task.description}</p>
+                )}
+              </div>
+              <div className="task-actions">
+                <button
+                  className="btn btn--secondary btn--small"
+                  onClick={() => startEditing(task)}
+                >
+                  Editar
+                </button>
+                <button
+                  className="btn btn--danger btn--small"
+                  onClick={() => deleteTask(task.id)}
+                >
+                  Eliminar
+                </button>
+              </div>
             </div>
           )}
         </li>

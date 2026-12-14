@@ -32,8 +32,9 @@ export default function TodoForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div>
+    <form onSubmit={handleSubmit} className="card form">
+      <h2>Nueva tarea</h2>
+      <div className="field">
         <label htmlFor="title">Título</label>
         <input
           id="title"
@@ -41,7 +42,7 @@ export default function TodoForm() {
           onChange={(e) => setTitle(e.target.value)}
         />
       </div>
-      <div>
+      <div className="field">
         <label htmlFor="description">Descripción</label>
         <input
           id="description"
@@ -49,8 +50,12 @@ export default function TodoForm() {
           onChange={(e) => setDescription(e.target.value)}
         />
       </div>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <button type="submit" disabled={saving}>
+      {error && (
+        <p className="message message--error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="btn btn--primary" disabled={saving}>
         {saving ? "Guardando..." : "Agregar tarea"}
       </button>
     </form>
